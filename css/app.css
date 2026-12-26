@@ -29,3 +29,14 @@ input.search{width:100%;min-height:52px;background:var(--surface-2);border:1px s
 #coachSheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:var(--surface-1);border-top:3px solid var(--accent);padding:16px 16px calc(84px + env(safe-area-inset-bottom));z-index:6}
 #coachSheet[hidden]{display:none}
 .chip{min-height:44px;padding:0 16px;margin:0 8px 10px 0;background:var(--surface-3);color:var(--text-1);border:1px solid var(--line-strong);font-size:15px;cursor:pointer}
+:root{--m-press:cubic-bezier(.2,0,0,1);--m-calm:cubic-bezier(.22,1,.36,1);--m-pop:cubic-bezier(.34,1.56,.64,1);--m-hero:cubic-bezier(.18,.89,.32,1.18);--m-verdict:cubic-bezier(.34,1.4,.64,1)}
+main{padding-bottom:148px}
+button.primary,.chip{transition:transform 90ms var(--m-press)}
+button.primary:active,.chip:active{transform:scale(.97)}
+.row{transition:transform 90ms var(--m-press)}
+.row:active{transform:scale(.99)}
+#coachFab{transition:transform 320ms var(--m-pop)}
+#coachSheet{transition:transform 260ms var(--m-calm)}
+.view.active{animation:viewIn 180ms var(--m-calm)}
+@keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
