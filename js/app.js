@@ -1,6 +1,7 @@
 import {verdict} from '../engine/score.js';
 import {parseList} from '../engine/parse-list.js';
 import {diagnose} from '../engine/diagnose.js';
+import {rankFormations} from '../engine/formations.js';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('nav.tabs button').forEach(x=>x.removeAttribute('aria-current'));
  b.setAttribute('aria-current','page');
@@ -111,3 +112,13 @@ sheet.querySelectorAll('[data-chip]').forEach(b=>b.addEventListener('click',asyn
  document.getElementById('diagBtn').click();
  out.innerHTML='<p>Diagnóstico na aba Coach. '+(k==='troca'?'O primeiro buraco da lista é a troca prioritária.':'')+'</p>';
 }));
+
+const chipForm=document.createElement('button');chipForm.className='chip';chipForm.type='button';chipForm.textContent='Melhor formação pro meu elenco';
+sheet.insertBefore(chipForm,document.getElementById('coachOut'));
+chipForm.addEventListener('click',async()=>{
+ const players=[];
+ for(const c of squad){ if(c) players.push({name:c[1],attrs:await detailAttrs(c[0])}); }
+ if(players.length<7){out.innerHTML='<p>Cadastre pelo menos 7 titulares para eu testar formações.</p>';return;}
+ const top=rankFormations(players).slice(0,3);
+ out.innerHTML=top.map((f,i)=>`<div class="card"><h2>${i+1}. ${f.name} — média ${f.avg}</h2><p>Índice médio de função com suas cartas. Critério do app, não fórmula oficial.</p></div>`).join('');
+});
