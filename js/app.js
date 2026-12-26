@@ -1,3 +1,4 @@
+import {verdict} from '../engine/score.js';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('nav.tabs button').forEach(x=>x.removeAttribute('aria-current'));
  b.setAttribute('aria-current','page');
@@ -32,7 +33,15 @@ async function openFicha(id){
  <p class="seal">OVR estimado (máximo com técnico de referência) · atributos base confirmados · build, ímpeto e técnico: a declarar</p>
  <p>Estilo: ${esc(styleOff)} / ${esc(styleDef)} · ${esc(pack)}</p>
  ${attrs.map((a,i)=>`<div class="attr"><span>${ATTRS[i]}</span><span class="bar"><i style="width:${a}%"></i></span><span class="num">${a}</span></div>`).join('')}
- <p>Habilidades: ${skills.map(esc).join(' · ')||'a confirmar'}</p>`;
+ <p>Habilidades: ${skills.map(esc).join(' · ')||'a confirmar'}</p>
+ <button class="primary" id="titular">Marcar como meu titular</button>
+ <div id="veredito"></div>`;
+ const saved=JSON.parse(localStorage.getItem('titular')||'null');
+ if(saved&&saved.id!==id){
+   const v=verdict(attrs,saved.attrs,base[3]);
+   if(v) document.getElementById('veredito').innerHTML=`<div class="card"><h2>${v.label} <span class="num">${v.delta>0?'+':''}${v.delta}</span></h2><p>vs. seu titular ${esc(saved.name)} (${v.starter} → ${v.candidate} na função ${esc(base[3])})</p><p class="seal">${v.origin}</p></div>`;
+ }
+ document.getElementById('titular').addEventListener('click',()=>{localStorage.setItem('titular',JSON.stringify({id,name:base[1],attrs}));document.getElementById('veredito').innerHTML='<p>Titular salvo. Abra outra carta da mesma posição para comparar.</p>';});
  el.hidden=false;
  document.getElementById('fechar').addEventListener('click',()=>el.hidden=true);
 }

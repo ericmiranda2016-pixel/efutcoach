@@ -1,0 +1,10 @@
+import {scorePos,verdict} from '../engine/score.js';
+import assert from 'node:assert';
+const base=Array(26).fill(80);
+assert.equal(scorePos(base,'CB'),80);
+const strong=[...base]; strong[10]=92; strong[11]=92;
+const v=verdict(strong,base,'CB');
+assert.ok(v.delta>2 && v.gains.length===2, JSON.stringify(v));
+const weak=[...base]; weak[17]=60;
+assert.equal(verdict(weak,base,'CB').label,'NAO VALE PARA VOCE');
+console.log('score ok',v);
