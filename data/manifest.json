@@ -1,0 +1,8 @@
+{
+ "schema_version": "1.0.0",
+ "data_version": "2026-12-25.1",
+ "count": 15658,
+ "shards": 64,
+ "overall_note": "overall_max_estimado: maximo com tecnico de referencia, selo estimado obrigatorio",
+ "source": "catalogo bruto fora do repo, fonte declarada nos arquivos de origem"
+}
