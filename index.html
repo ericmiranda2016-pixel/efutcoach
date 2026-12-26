@@ -17,7 +17,8 @@
 <div class="card"><h2>Busca por slot</h2><p class="hot">Recomendado · ~2 min</p></div>
 <div class="card"><h2>Colar lista</h2><p>Do WhatsApp ou bloco de notas</p></div>
 <div class="card"><h2>Restaurar QR / link</h2><p>Sem digitar nada</p></div>
-<button class="primary" type="button">Montar meu time</button>
+<input class="search" id="q" type="search" placeholder="Buscar carta: messi, rooney, zag veloz" aria-label="Buscar carta">
+<div id="results" aria-live="polite"></div>
 </section>
 <section class="view" id="view-time"><p class="hero">Seu time</p><div class="card"><h2>Elenco vazio</h2><p>Monte em 2 min para o coach diagnosticar.</p></div></section>
 <section class="view" id="view-coach"><p class="hero">Coach</p><div class="card"><h2>Sem elenco ainda</h2><p>Com 1 titular eu já comparo cartas para você.</p></div></section>
@@ -29,6 +30,7 @@
 <button type="button" data-view="coach">Coach</button>
 <button type="button" data-view="dados">Dados</button>
 </nav>
+<div class="sheet" id="ficha" hidden></div>
 <script src="js/app.js"></script>
 </body>
 </html>
