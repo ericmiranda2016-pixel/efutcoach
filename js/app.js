@@ -90,7 +90,7 @@ function renderSquad(){
   document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
   document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
    squad[i]=cards.find(c=>c[0]===b.dataset.pick);
-   localStorage.setItem('squad',JSON.stringify(squad));syncURL();renderSquad();renderPitch();
+   localStorage.setItem('squad',JSON.stringify(squad));syncURL();renderSquad();renderPitch();renderHome();
    document.getElementById('review').innerHTML='<p>Escalado. Toque na próxima vaga.</p>';
   }));
  }));
@@ -158,3 +158,19 @@ document.addEventListener('pointermove',e=>{
  star.style.transform=`perspective(900px) rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`;
 });
 document.addEventListener('pointerup',()=>{const s=document.getElementById('star');if(s)s.style.transform='';});
+
+// B7: home-resposta + Dia-0 guiado (decisão Eric 26/12)
+function renderHome(){
+ const filled=squad.filter(Boolean).length;
+ const t=document.getElementById('homeTitle'),x=document.getElementById('homeTxt'),b=document.getElementById('homeAction');
+ if(!t)return;
+ if(filled===0){t.textContent='Monte seu time em menos de 2 min';x.textContent='Toque numa vaga no campinho e escolha a carta. Sem cadastro, sem login do jogo.';b.textContent='Montar meu time';}
+ else if(filled<11){t.textContent=`Faltam ${11-filled} vagas`;x.textContent='Continue de onde parou: seu elenco já está salvo neste aparelho e no link.';b.textContent='Continuar montando';}
+ else{t.textContent='Time completo';x.textContent='Rode o diagnóstico: eu aponto o pior buraco e quem resolve, com número e origem.';b.textContent='Diagnosticar meu time';}
+}
+document.getElementById('homeAction')?.addEventListener('click',()=>{
+ const filled=squad.filter(Boolean).length;
+ document.querySelector(`[data-view="${filled>=11?'coach':'time'}"]`)?.click();
+ if(filled>=11)document.getElementById('diagBtn')?.click();
+});
+renderHome();
