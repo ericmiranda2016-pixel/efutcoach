@@ -25,3 +25,7 @@ input.search{width:100%;min-height:52px;background:var(--surface-2);border:1px s
 .attr{display:grid;grid-template-columns:1fr 90px 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .bar{height:6px;background:var(--surface-3)}.bar i{display:block;height:100%;background:var(--accent)}
 .seal{color:var(--text-3);font-size:13px}
+#coachFab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));min-height:52px;padding:0 20px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;font-size:16px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);z-index:6;cursor:pointer}
+#coachSheet{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:var(--surface-1);border-top:3px solid var(--accent);padding:16px 16px calc(84px + env(safe-area-inset-bottom));z-index:6}
+#coachSheet[hidden]{display:none}
+.chip{min-height:44px;padding:0 16px;margin:0 8px 10px 0;background:var(--surface-3);color:var(--text-1);border:1px solid var(--line-strong);font-size:15px;cursor:pointer}

@@ -35,6 +35,16 @@
 <button type="button" data-view="dados">Dados</button>
 </nav>
 <div class="sheet" id="ficha" hidden></div>
+<button id="coachFab" type="button">Coach</button>
+<div id="coachSheet" hidden role="region" aria-label="Coach">
+<p><strong>Coach</strong> — respondo com número e origem. Fora do que calculo, admito e te passo contexto pronto.</p>
+<button class="chip" data-chip="diag" type="button">Diagnosticar buracos</button>
+<button class="chip" data-chip="troca" type="button">Quem trocar primeiro?</button>
+<button class="chip" data-chip="checklist" type="button">Checklist semanal</button>
+<button class="chip" data-chip="handoff" type="button">Copiar contexto p/ assistente</button>
+<button class="chip" data-chip="fechar" type="button">Fechar</button>
+<div id="coachOut"></div>
+</div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

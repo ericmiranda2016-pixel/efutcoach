@@ -95,3 +95,19 @@ document.getElementById('diagBtn').addEventListener('click',async()=>{
   ?holes.map(h=>`<div class="card"><h2>${esc(h.type)}</h2><p>${esc(h.msg)}</p></div>`).join('')
   :'<div class="card"><h2>Sem buraco detectado</h2><p>Nos limiares atuais do app. Isso não garante vitória — garante que nada óbvio está quebrado.</p></div>';
 });
+
+const sheet=document.getElementById('coachSheet'),out=document.getElementById('coachOut');
+document.getElementById('coachFab').addEventListener('click',()=>sheet.hidden=!sheet.hidden);
+sheet.querySelectorAll('[data-chip]').forEach(b=>b.addEventListener('click',async()=>{
+ const k=b.dataset.chip;
+ if(k==='fechar'){sheet.hidden=true;return;}
+ if(k==='checklist'){out.innerHTML='<div class="card"><h2>Checklist de 2 minutos</h2><p>1. Conferir atualização do catálogo. 2. Atualizar flechas dos titulares. 3. Quem caiu, trocar pelo banco. 4. Aceitar 1 ajuste do diagnóstico.</p></div>';return;}
+ if(k==='handoff'){
+  const txt='Meu elenco eFutCoach: '+squad.map((c,i)=>c?SLOTS[i]+' '+c[1]:SLOTS[i]+' vazio').join(', ')+'. Analise buracos e proxima troca com numero e origem, sem inventar dado.';
+  try{await navigator.clipboard.writeText(txt);out.innerHTML='<p>Contexto copiado. Cole no Muse, Gemini ou ChatGPT.</p>';}
+  catch{out.innerHTML='<p>'+esc(txt)+'</p>';}
+  return;
+ }
+ document.getElementById('diagBtn').click();
+ out.innerHTML='<p>Diagnóstico na aba Coach. '+(k==='troca'?'O primeiro buraco da lista é a troca prioritária.':'')+'</p>';
+}));
