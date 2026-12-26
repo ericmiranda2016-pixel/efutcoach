@@ -64,3 +64,7 @@ button.primary:active,.chip:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.attr .bar i,#veredito .card{animation:none}}
 
 .sheet{padding-bottom:160px}
+.star.small{width:104px;height:140px;cursor:pointer}
+.star.small .ovr{font-size:22px}
+.coach-read{border-left:3px solid var(--accent);padding:10px 14px;margin:14px 0;background:var(--surface-1)}
+.coach-read h2{margin:0 0 4px;font-size:18px}

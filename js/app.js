@@ -34,8 +34,9 @@ async function openFicha(id){
  if(!d){el.innerHTML='<p>Ficha não localizada.</p>';el.hidden=false;return;}
  const [attrs,levelCap,height,styleOff,styleDef,skills,pack]=d;
  el.innerHTML=`<button class="primary" id="fechar">Voltar</button>
- <div class="star-wrap"><div class="star" id="star"><img referrerpolicy="no-referrer" src="${art(id)}" alt="" onerror="this.remove()"><span class="ovr num">${base[5]}</span><span class="pos">${esc(base[3])}</span><div class="veil"><strong>${esc(base[1])}</strong><br><small>${tipo(base[4])}</small></div></div>
+ <div class="star-wrap"><div class="star small" id="star" title="Toque para ampliar"><img referrerpolicy="no-referrer" src="${art(id)}" alt="" onerror="this.remove()"><span class="ovr num">${base[5]}</span><span class="pos">${esc(base[3])}</span><div class="veil"><strong>${esc(base[1])}</strong><br><small>${tipo(base[4])}</small></div></div>
  <div><p class="hero">${esc(base[1])}</p><p>${esc(base[3])} · ${tipo(base[4])} · ${height} cm · nível máx. ${levelCap}</p></div></div>
+ <div class="coach-read" id="coachRead"><h2>Leitura do Coach</h2><p id="coachTxt">Calculando contra seu titular…</p></div>
  <p class="seal">OVR estimado (máximo com técnico de referência) · atributos base confirmados · build, ímpeto e técnico: a declarar</p>
  <p>Estilo: ${esc(styleOff)} / ${esc(styleDef)} · ${esc(pack)}</p>
  ${attrs.map((a,i)=>`<div class="attr"><span>${ATTRS[i]}</span><span class="bar"><i style="width:${a}%"></i></span><span class="num">${a}</span></div>`).join('')}
@@ -45,8 +46,11 @@ async function openFicha(id){
  const saved=JSON.parse(localStorage.getItem('titular')||'null');
  if(saved&&saved.id!==id){
    const v=verdict(attrs,saved.attrs,base[3]);
-   if(v) document.getElementById('veredito').innerHTML=`<div class="card"><h2>${v.label} <span class="num">${v.delta>0?'+':''}${v.delta}</span></h2><p>vs. seu titular ${esc(saved.name)} (${v.starter} → ${v.candidate} na função ${esc(base[3])})</p><p class="seal">${v.origin}</p></div>`;
+   if(v){document.getElementById('coachTxt').innerHTML=`<strong>${v.label} ${v.delta>0?'+':''}${v.delta}</strong> vs. seu titular ${esc(saved.name)} na função ${esc(base[3])}. <small>${v.origin}</small>`;
+   document.getElementById('veredito').innerHTML=`<div class="card"><h2>${v.label} <span class="num">${v.delta>0?'+':''}${v.delta}</span></h2><p>vs. seu titular ${esc(saved.name)} (${v.starter} → ${v.candidate} na função ${esc(base[3])})</p><p class="seal">${v.origin}</p></div>`;}
  }
+ if(!saved||saved.id===id)document.getElementById('coachTxt').textContent='Marque seu titular atual para eu dizer se esta carta vale a troca, com número e origem.';
+ document.getElementById('star').addEventListener('click',e=>e.currentTarget.classList.toggle('small'));
  document.getElementById('titular').addEventListener('click',()=>{localStorage.setItem('titular',JSON.stringify({id,name:base[1],attrs}));document.getElementById('veredito').innerHTML='<p>Titular salvo. Abra outra carta da mesma posição para comparar.</p>';});
  el.hidden=false;
  document.getElementById('fechar').addEventListener('click',()=>el.hidden=true);
