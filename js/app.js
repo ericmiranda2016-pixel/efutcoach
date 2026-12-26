@@ -1,5 +1,6 @@
 import {verdict} from '../engine/score.js';
 import {parseList} from '../engine/parse-list.js';
+import {diagnose} from '../engine/diagnose.js';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('nav.tabs button').forEach(x=>x.removeAttribute('aria-current'));
  b.setAttribute('aria-current','page');
@@ -76,4 +77,21 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{
  const payload=btoa(unescape(encodeURIComponent(JSON.stringify(squad.map(c=>c&&c[0])))));
  const url=location.origin+location.pathname+'#s='+payload;
  try{await navigator.clipboard.writeText(url);alert('Link copiado. Quem tiver o link vê este elenco.');}catch{prompt('Copie o link:',url);}
+});
+
+async function detailAttrs(id){
+ const shard=Number(BigInt(id)%64n);
+ if(!shardCache[shard]) shardCache[shard]=(await (await fetch(`data/cards/${shard}.json`)).json()).cards;
+ const d=shardCache[shard][id]; return d?d[0]:null;
+}
+document.getElementById('diagBtn').addEventListener('click',async()=>{
+ const slots=[];
+ for(let i=0;i<SLOTS.length;i++){
+  const c=squad[i];
+  slots.push(c?{pos:SLOTS[i],name:c[1],attrs:await detailAttrs(c[0])}:{pos:SLOTS[i],name:null,attrs:null});
+ }
+ const holes=diagnose(slots);
+ document.getElementById('diag').innerHTML=holes.length
+  ?holes.map(h=>`<div class="card"><h2>${esc(h.type)}</h2><p>${esc(h.msg)}</p></div>`).join('')
+  :'<div class="card"><h2>Sem buraco detectado</h2><p>Nos limiares atuais do app. Isso não garante vitória — garante que nada óbvio está quebrado.</p></div>';
 });
