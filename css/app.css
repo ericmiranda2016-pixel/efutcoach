@@ -68,3 +68,7 @@ button.primary:active,.chip:active{transform:scale(.97)}
 .star.small .ovr{font-size:22px}
 .coach-read{border-left:3px solid var(--accent);padding:10px 14px;margin:14px 0;background:var(--surface-1)}
 .coach-read h2{margin:0 0 4px;font-size:18px}
+/* B3: uma barra só — ficha aberta esconde tab bar e FAB */
+body.ficha-open nav.tabs,body.ficha-open #coachFab{display:none}
+.dock{position:sticky;bottom:0;background:var(--surface-1);border-top:1px solid var(--line-strong);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.dock button{flex:1}

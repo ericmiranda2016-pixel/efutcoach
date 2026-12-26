@@ -31,7 +31,7 @@ async function openFicha(id){
  const shard=Number(BigInt(id)%64n);
  if(!shardCache[shard]) shardCache[shard]=(await (await fetch(`data/cards/${shard}.json`)).json()).cards;
  const d=shardCache[shard][id]; const el=document.getElementById('ficha');
- if(!d){el.innerHTML='<p>Ficha não localizada.</p>';el.hidden=false;return;}
+ if(!d){el.innerHTML='<p>Ficha não localizada.</p>';el.hidden=false;document.body.classList.add('ficha-open');return;}
  const [attrs,levelCap,height,styleOff,styleDef,skills,pack]=d;
  el.innerHTML=`<button class="primary" id="fechar">Voltar</button>
  <div class="star-wrap"><div class="star small" id="star" title="Toque para ampliar"><img referrerpolicy="no-referrer" src="${art(id)}" alt="" onerror="this.remove()"><span class="ovr num">${base[5]}</span><span class="pos">${esc(base[3])}</span><div class="veil"><strong>${esc(base[1])}</strong><br><small>${tipo(base[4])}</small></div></div>
@@ -41,7 +41,7 @@ async function openFicha(id){
  <p>Estilo: ${esc(styleOff)} / ${esc(styleDef)} · ${esc(pack)}</p>
  ${attrs.map((a,i)=>`<div class="attr"><span>${ATTRS[i]}</span><span class="bar"><i style="width:${a}%"></i></span><span class="num">${a}</span></div>`).join('')}
  <p>Habilidades: ${skills.map(esc).join(' · ')||'a confirmar'}</p>
- <button class="primary" id="titular">Marcar como meu titular</button>
+ <div class="dock"><button class="primary" id="titular">Marcar como meu titular</button><button class="primary" id="dockCoach">Coach</button></div>
  <div id="veredito"></div>`;
  const saved=JSON.parse(localStorage.getItem('titular')||'null');
  if(saved&&saved.id!==id){
@@ -52,8 +52,8 @@ async function openFicha(id){
  if(!saved||saved.id===id)document.getElementById('coachTxt').textContent='Marque seu titular atual para eu dizer se esta carta vale a troca, com número e origem.';
  document.getElementById('star').addEventListener('click',e=>e.currentTarget.classList.toggle('small'));
  document.getElementById('titular').addEventListener('click',()=>{localStorage.setItem('titular',JSON.stringify({id,name:base[1],attrs}));document.getElementById('veredito').innerHTML='<p>Titular salvo. Abra outra carta da mesma posição para comparar.</p>';});
- el.hidden=false;
- document.getElementById('fechar').addEventListener('click',()=>el.hidden=true);
+ el.hidden=false;document.body.classList.add('ficha-open');
+ document.getElementById('fechar').addEventListener('click',()=>{el.hidden=true;document.body.classList.remove('ficha-open');});document.getElementById('dockCoach').addEventListener('click',()=>document.getElementById('coachSheet').hidden=false);
 }
 
 const SLOTS=['GK','LB','CB','CB','RB','DMF','CMF','AMF','LWF','CF','RWF'];
