@@ -69,15 +69,30 @@ async function restoreFromURL(){
  }catch(e){}
 }
 const COORDS=[ [50,88],[16,78],[38,82],[62,82],[84,78],[50,62],[36,48],[64,48],[16,24],[50,16],[84,24]];
+const ZONES=[["PTE",2,2,20,20],["CA",24,2,52,20],["PTD",78,2,20,20],["MLE",2,24,20,20],["MAT",24,24,52,20],["MLD",78,24,20,20],["VOL",24,46,52,18],["LE",2,66,20,20],["ZC",24,66,52,20],["LD",78,66,20,20],["GOL",34,86,32,12]];
+const POSPT={GK:'GOL',LB:'LE',CB:'ZC',RB:'LD',DMF:'VOL',CMF:'MLG',AMF:'MAT',LWF:'PTE',CF:'CA',RWF:'PTD'};
 function renderPitch(){
- document.getElementById('pitch').innerHTML=SLOTS.map((pos,i)=>{
+ const pitch=document.getElementById('pitch');
+ pitch.innerHTML=ZONES.map(z=>`<div class="zone" style="left:${z[1]}%;top:${z[2]}%;width:${z[3]}%;height:${z[4]}%">${z[0]}</div>`).join('')
+ +SLOTS.map((pos,i)=>{
   const c=squad[i],[x,y]=COORDS[i];
-  return `<button class="pin ${c?'':'empty'}" data-pin="${i}" style="left:${x}%;top:${y}%">${pos}<small>${c?c[5]:'+'}</small></button>`;
+  if(!c)return `<button class="pin empty" data-pin="${i}" style="left:${x}%;top:${y}%">+</button>`;
+  return `<div class="pin" data-pin="${i}" style="left:${x}%;top:${y}%"><div class="art"><img referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"><span class="tag">${POSPT[pos]||pos}<br><small>${c[5]}</small></span></div><div class="name">${esc(c[1])}</div></div>`;
  }).join('');
- document.querySelectorAll('[data-pin]').forEach(b=>b.addEventListener('click',()=>{
+ pitch.querySelectorAll('.pin.empty').forEach(b=>b.addEventListener('click',()=>{
   document.querySelector(`#squad [data-slot="${b.dataset.pin}"]`)?.click();
   document.getElementById('review').scrollIntoView({behavior:'smooth'});
  }));
+ pitch.querySelectorAll('.pin:not(.empty)').forEach(pin=>{
+  pin.addEventListener('pointerdown',e=>{pin.setPointerCapture(e.pointerId);pin.classList.add('drag');
+   pitch.querySelectorAll('.zone').forEach((z,i)=>z.classList.add(i%3===0?'hot':'mid'));});
+  pin.addEventListener('pointermove',e=>{if(!pin.classList.contains('drag'))return;
+   const r=pitch.getBoundingClientRect();
+   pin.style.left=Math.min(92,Math.max(8,(e.clientX-r.left)/r.width*100))+'%';
+   pin.style.top=Math.min(94,Math.max(7,(e.clientY-r.top)/r.height*100))+'%';});
+  const end=()=>{pin.classList.remove('drag');pitch.querySelectorAll('.zone').forEach(z=>z.classList.remove('hot','mid'));};
+  pin.addEventListener('pointerup',end);pin.addEventListener('pointercancel',end);
+ });
 }
 function renderSquad(){
  document.getElementById('squad').innerHTML=SLOTS.map((pos,i)=>{
@@ -87,10 +102,17 @@ function renderSquad(){
  document.querySelectorAll('#squad .row').forEach(r=>r.addEventListener('click',async()=>{
   const i=+r.dataset.slot,pos=SLOTS[i];const cards=await loadIndex();
   const top=cards.filter(c=>c[3]===pos).sort((a,b)=>b[5]-a[5]).slice(0,20);
-  document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
+  document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${tipo(c[4])}</small></span></button>`).join('');
   document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
    squad[i]=cards.find(c=>c[0]===b.dataset.pick);
    localStorage.setItem('squad',JSON.stringify(squad));syncURL();renderSquad();renderPitch();renderHome();
+loadIndex().then(cards=>{
+ const top=[...cards].sort((a,b)=>b[5]-a[5]).slice(0,12);
+ const el=document.getElementById('catalog'); if(!el)return;
+ el.innerHTML=top.map((c,i)=>(i===4?'<div class="coach-read" style="grid-column:1/-1"><h2>Coach entre as cartas</h2><p>Pra fechar seu maior buraco, olha as opções com delta positivo pro seu elenco.</p></div>':'')
+ +`<button class="gcard" data-id="${esc(c[0])}"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"><p><span class="ovr num">${c[5]}</span> ${esc(c[3])}</p><p>${esc(c[1])}<br><small>${tipo(c[4])} · teto ~${c[5]} ESTIMADO</small></p></button>`).join('');
+ el.querySelectorAll('.gcard').forEach(b=>b.addEventListener('click',()=>openFicha(b.dataset.id)));
+});
    document.getElementById('review').innerHTML='<p>Escalado. Toque na próxima vaga.</p>';
   }));
  }));

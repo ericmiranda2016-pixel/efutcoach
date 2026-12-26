@@ -18,7 +18,7 @@
 <div class="card"><h2>Colar lista</h2><p>Do WhatsApp ou bloco de notas</p></div>
 <div class="card"><h2>Restaurar QR / link</h2><p>Sem digitar nada</p></div>
 <input class="search" id="q" type="search" placeholder="Buscar carta: messi, rooney, zag veloz" aria-label="Buscar carta">
-<div id="results" aria-live="polite"></div>
+<div id="results" aria-live="polite"></div><h2>Catálogo</h2><div class="grid" id="catalog"></div>
 </section>
 <section class="view" id="view-time"><p class="hero">Seu time</p><div class="pitch" id="pitch" aria-label="Campinho"></div><div id="squad"></div>
 <textarea id="paste" rows="5" style="width:100%;background:var(--surface-2);color:var(--text-1);border:1px solid var(--line-strong);font-size:16px" placeholder="Cole sua lista: Messi 111 SA, um por linha"></textarea>
@@ -26,13 +26,12 @@
 <div id="review"></div>
 <button class="primary" id="shareBtn" type="button">Copiar link do elenco</button></section>
 <section class="view" id="view-coach"><p class="hero">Coach</p><button class="primary" id="diagBtn" type="button">Diagnosticar meu time</button><div id="diag"></div></section>
-<section class="view" id="view-dados"><p class="hero">Dados</p><div class="card"><h2>Catálogo <span class="num">15.658</span> cartas</h2><p>Versão de dados 2026-12-25.1 · ferramenta independente, não oficial</p></div></section>
+<section class="view" id="view-dados" hidden><p class="hero">Dados</p><div class="card"><h2>Catálogo <span class="num">15.658</span> cartas</h2><p>Versão de dados 2026-12-25.1 · ferramenta independente, não oficial</p></div></section>
 </main>
 <nav class="tabs" aria-label="Principal">
-<button type="button" data-view="buscar" aria-current="page">Buscar</button>
-<button type="button" data-view="time">Time</button>
+<button type="button" data-view="buscar" aria-current="page">Início</button>
+<button type="button" data-view="time">Meu Time</button>
 <button type="button" data-view="coach">Coach</button>
-<button type="button" data-view="dados">Dados</button>
 </nav>
 <div class="sheet" id="ficha" hidden></div>
 <button id="coachFab" type="button">Coach</button>
