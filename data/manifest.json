@@ -1,8 +1,9 @@
 {
  "schema_version": "1.0.0",
- "data_version": "2026-12-25.1",
- "count": 15658,
+ "data_version": "2026-12-26.1",
+ "count": 15650,
  "shards": 64,
  "overall_note": "overall_max_estimado: maximo com tecnico de referencia, selo estimado obrigatorio",
- "source": "catalogo bruto fora do repo, fonte declarada nos arquivos de origem"
+ "source": "catalogo bruto fora do repo, fonte declarada nos arquivos de origem",
+ "removed_not_use": "8 cartas placeholder [[NOT USE]] removidas em 2026-12-26: atributos 40 em todas as fontes, versoes reais Big Time ja presentes com outro ID"
 }
