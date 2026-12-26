@@ -56,3 +56,9 @@ button.primary:active,.chip:active{transform:scale(.97)}
 .pin{position:absolute;width:56px;min-height:56px;transform:translate(-50%,-50%);background:var(--surface-2);border:2px solid var(--accent);border-radius:50%;color:var(--text-1);font-size:12px;font-weight:700;cursor:pointer;z-index:1;padding:2px}
 .pin.empty{border-style:dashed;border-color:var(--text-3);color:var(--text-3)}
 .pin small{display:block;font-size:15px}
+.attr .bar i{transform-origin:left;animation:barIn 420ms var(--m-verdict)}
+@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#veredito .card{animation:verdictIn 420ms var(--m-verdict)}
+@keyframes verdictIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.empty{border:1px dashed var(--line-strong);padding:24px 16px;text-align:center;color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){.attr .bar i,#veredito .card{animation:none}}

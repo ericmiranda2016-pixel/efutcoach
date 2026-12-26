@@ -22,7 +22,7 @@ q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
  const cards=await loadIndex();
  const hits=cards.filter(c=>c[2].includes(term)).slice(0,30);
  results.innerHTML=hits.length?hits.map(c=>`<button class="row" data-id="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[3])} · ${tipo(c[4])} · OVR estimado</small></span></button>`).join('')
-  :'<p>Nenhuma carta bate com essa busca.</p>';
+  :'<div class="empty">Nenhuma carta bate com essa busca. Tente só o sobrenome.</div>';
  results.querySelectorAll('.row').forEach(r=>r.addEventListener('click',()=>openFicha(r.dataset.id)));
 },150);});
 const ATTRS=['Talento ofensivo','Controle de bola','Drible','Posse firme','Passe rasteiro','Passe alto','Finalização','Cabeceio','Bola parada','Curva','Velocidade','Aceleração','Força do chute','Impulsão','Contato físico','Equilíbrio','Resistência','Talento defensivo','Desarme','Dedicação defensiva','Agressividade','GOL talento','GOL firmeza','GOL afastamento','GOL reflexos','GOL alcance'];
