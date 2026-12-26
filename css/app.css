@@ -72,3 +72,5 @@ button.primary:active,.chip:active{transform:scale(.97)}
 body.ficha-open nav.tabs,body.ficha-open #coachFab{display:none}
 .dock{position:sticky;bottom:0;background:var(--surface-1);border-top:1px solid var(--line-strong);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
 .dock button{flex:1}
+.dock{position:fixed;left:16px;right:16px;bottom:0;z-index:7}
+.pin{border-radius:50%;aspect-ratio:1}

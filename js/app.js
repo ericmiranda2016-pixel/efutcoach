@@ -68,7 +68,7 @@ async function restoreFromURL(){
   localStorage.setItem('squad',JSON.stringify(squad));
  }catch(e){}
 }
-const COORDS=[[50,92],[16,78],[38,82],[62,82],[84,78],[50,62],[36,48],[64,48],[16,24],[50,16],[84,24]];
+const COORDS=[ [50,88],[16,78],[38,82],[62,82],[84,78],[50,62],[36,48],[64,48],[16,24],[50,16],[84,24]];
 function renderPitch(){
  document.getElementById('pitch').innerHTML=SLOTS.map((pos,i)=>{
   const c=squad[i],[x,y]=COORDS[i];
