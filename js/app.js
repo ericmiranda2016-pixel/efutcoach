@@ -8,6 +8,9 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('clic
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
 }));
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const TIPO={epic:'Épico',big_time:'Momento Histórico',show_time:'Espetáculo',featured:'Destaque',highlight:'Destaque da Semana',legendary:'Lendário',trending:'Em Alta',standard:'Base'};
+const tipo=t=>TIPO[t]||'Especial';
+const art=id=>`https://boooost.jp/img/p/${id}.webp`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let index=null; const shardCache={};
@@ -18,7 +21,7 @@ q.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(async()=>{
  const term=norm(q.value.trim()); if(term.length<2){results.innerHTML='';return;}
  const cards=await loadIndex();
  const hits=cards.filter(c=>c[2].includes(term)).slice(0,30);
- results.innerHTML=hits.length?hits.map(c=>`<button class="row" data-id="${esc(c[0])}"><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[3])} · ${esc(c[4])} · OVR estimado</small></span></button>`).join('')
+ results.innerHTML=hits.length?hits.map(c=>`<button class="row" data-id="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[3])} · ${tipo(c[4])} · OVR estimado</small></span></button>`).join('')
   :'<p>Nenhuma carta bate com essa busca.</p>';
  results.querySelectorAll('.row').forEach(r=>r.addEventListener('click',()=>openFicha(r.dataset.id)));
 },150);});
@@ -31,8 +34,8 @@ async function openFicha(id){
  if(!d){el.innerHTML='<p>Ficha não localizada.</p>';el.hidden=false;return;}
  const [attrs,levelCap,height,styleOff,styleDef,skills,pack]=d;
  el.innerHTML=`<button class="primary" id="fechar">Voltar</button>
- <p class="hero">${esc(base[1])} <em class="num">${base[5]}</em></p>
- <p>${esc(base[3])} · ${esc(base[4])} · ${height} cm · nível máx. ${levelCap}</p>
+ <div class="star-wrap"><div class="star" id="star"><img referrerpolicy="no-referrer" src="${art(id)}" alt="" onerror="this.remove()"><span class="ovr num">${base[5]}</span><span class="pos">${esc(base[3])}</span><div class="veil"><strong>${esc(base[1])}</strong><br><small>${tipo(base[4])}</small></div></div>
+ <div><p class="hero">${esc(base[1])}</p><p>${esc(base[3])} · ${tipo(base[4])} · ${height} cm · nível máx. ${levelCap}</p></div></div>
  <p class="seal">OVR estimado (máximo com técnico de referência) · atributos base confirmados · build, ímpeto e técnico: a declarar</p>
  <p>Estilo: ${esc(styleOff)} / ${esc(styleDef)} · ${esc(pack)}</p>
  ${attrs.map((a,i)=>`<div class="attr"><span>${ATTRS[i]}</span><span class="bar"><i style="width:${a}%"></i></span><span class="num">${a}</span></div>`).join('')}
@@ -59,7 +62,7 @@ function renderSquad(){
  document.querySelectorAll('#squad .row').forEach(r=>r.addEventListener('click',async()=>{
   const i=+r.dataset.slot,pos=SLOTS[i];const cards=await loadIndex();
   const top=cards.filter(c=>c[3]===pos).sort((a,b)=>b[5]-a[5]).slice(0,20);
-  document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
+  document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
   document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
    squad[i]=cards.find(c=>c[0]===b.dataset.pick);
    localStorage.setItem('squad',JSON.stringify(squad));renderSquad();
@@ -122,3 +125,11 @@ chipForm.addEventListener('click',async()=>{
  const top=rankFormations(players).slice(0,3);
  out.innerHTML=top.map((f,i)=>`<div class="card"><h2>${i+1}. ${f.name} — média ${f.avg}</h2><p>Índice médio de função com suas cartas. Critério do app, não fórmula oficial.</p></div>`).join('');
 });
+
+document.addEventListener('pointermove',e=>{
+ const star=document.getElementById('star'); if(!star||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=star.getBoundingClientRect(); if(e.clientY<r.top||e.clientY>r.bottom)return;
+ const dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5;
+ star.style.transform=`perspective(900px) rotateY(${dx*16}deg) rotateX(${-dy*16}deg)`;
+});
+document.addEventListener('pointerup',()=>{const s=document.getElementById('star');if(s)s.style.transform='';});
