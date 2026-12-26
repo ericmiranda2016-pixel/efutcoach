@@ -54,6 +54,16 @@ async function openFicha(id){
 
 const SLOTS=['GK','LB','CB','CB','RB','DMF','CMF','AMF','LWF','CF','RWF'];
 let squad=JSON.parse(localStorage.getItem('squad')||'[]');
+// B0: estado na URL — link carrega o elenco inteiro (decisão Eric 26/12)
+function syncURL(){try{const ids=squad.map(c=>c?c[0]:null);history.replaceState(null,'','#s='+btoa(JSON.stringify(ids)));}catch(e){}}
+async function restoreFromURL(){
+ const m=location.hash.match(/#s=([A-Za-z0-9+/=]+)/);if(!m)return;
+ try{const ids=JSON.parse(atob(m[1]));if(!Array.isArray(ids))return;
+  await loadIndex();
+  squad=ids.map(id=>id?cards.find(c=>c[0]===id)||null:null);
+  localStorage.setItem('squad',JSON.stringify(squad));
+ }catch(e){}
+}
 const COORDS=[[50,92],[16,78],[38,82],[62,82],[84,78],[50,62],[36,48],[64,48],[16,24],[50,16],[84,24]];
 function renderPitch(){
  document.getElementById('pitch').innerHTML=SLOTS.map((pos,i)=>{
@@ -76,12 +86,12 @@ function renderSquad(){
   document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="mini"><img loading="lazy" referrerpolicy="no-referrer" src="${art(c[0])}" alt="" onerror="this.remove()"></span><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
   document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
    squad[i]=cards.find(c=>c[0]===b.dataset.pick);
-   localStorage.setItem('squad',JSON.stringify(squad));renderSquad();renderPitch();
+   localStorage.setItem('squad',JSON.stringify(squad));syncURL();renderSquad();renderPitch();
    document.getElementById('review').innerHTML='<p>Escalado. Toque na próxima vaga.</p>';
   }));
  }));
 }
-renderSquad();renderPitch();
+restoreFromURL().then(()=>{renderSquad();renderPitch();});
 document.getElementById('parseBtn').addEventListener('click',async()=>{
  const cards=await loadIndex();
  const r=parseList(document.getElementById('paste').value,cards);
