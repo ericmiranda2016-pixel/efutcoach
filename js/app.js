@@ -1,4 +1,5 @@
 import {verdict} from '../engine/score.js';
+import {parseList} from '../engine/parse-list.js';
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('nav.tabs button').forEach(x=>x.removeAttribute('aria-current'));
  b.setAttribute('aria-current','page');
@@ -45,3 +46,34 @@ async function openFicha(id){
  el.hidden=false;
  document.getElementById('fechar').addEventListener('click',()=>el.hidden=true);
 }
+
+const SLOTS=['GK','LB','CB','CB','RB','DMF','CMF','AMF','LWF','CF','RWF'];
+let squad=JSON.parse(localStorage.getItem('squad')||'[]');
+function renderSquad(){
+ document.getElementById('squad').innerHTML=SLOTS.map((pos,i)=>{
+  const c=squad[i];
+  return `<button class="row" data-slot="${i}"><span class="ovr num">${c?c[5]:'+'}</span><span>${c?esc(c[1]):'Vaga vazia'}<small>${pos}</small></span></button>`;
+ }).join('');
+ document.querySelectorAll('#squad .row').forEach(r=>r.addEventListener('click',async()=>{
+  const i=+r.dataset.slot,pos=SLOTS[i];const cards=await loadIndex();
+  const top=cards.filter(c=>c[3]===pos).sort((a,b)=>b[5]-a[5]).slice(0,20);
+  document.getElementById('review').innerHTML=top.map(c=>`<button class="row" data-pick="${esc(c[0])}"><span class="ovr num">${c[5]}</span><span>${esc(c[1])}<small>${esc(c[4])}</small></span></button>`).join('');
+  document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
+   squad[i]=cards.find(c=>c[0]===b.dataset.pick);
+   localStorage.setItem('squad',JSON.stringify(squad));renderSquad();
+   document.getElementById('review').innerHTML='<p>Escalado. Toque na próxima vaga.</p>';
+  }));
+ }));
+}
+renderSquad();
+document.getElementById('parseBtn').addEventListener('click',async()=>{
+ const cards=await loadIndex();
+ const r=parseList(document.getElementById('paste').value,cards);
+ const icon={green:'Verde',amber:'Âmbar — confirme a versão',red:'Vermelho — não achei, sem chute'};
+ document.getElementById('review').innerHTML=r.map(x=>`<div class="card"><h2>${icon[x.light]}</h2><p>${esc(x.line)}</p><p>${x.candidates.map(c=>esc(c[1])+' '+c[5]).join(' · ')}</p></div>`).join('');
+});
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+ const payload=btoa(unescape(encodeURIComponent(JSON.stringify(squad.map(c=>c&&c[0])))));
+ const url=location.origin+location.pathname+'#s='+payload;
+ try{await navigator.clipboard.writeText(url);alert('Link copiado. Quem tiver o link vê este elenco.');}catch{prompt('Copie o link:',url);}
+});
